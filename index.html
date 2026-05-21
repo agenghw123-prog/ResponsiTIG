@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WEBGIS PERSEBARAN SEKOLAH DI KABUPATEN JENEPONTO</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://unpkg.com/@turf/turf@6/turf.min.js" defer></script>
+  <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <img class="brand-mark" src="https://upload.wikimedia.org/wikipedia/commons/6/67/Logo_Jeneponto.png" alt="Logo Kabupaten Jeneponto">
+      <div>
+        <h1>WEBGIS PERSEBARAN SEKOLAH DI KABUPATEN JENEPONTO</h1>
+        <p>Kabupaten Jeneponto</p>
+      </div>
+    </div>
+    <div class="navbar-profile">
+      <img class="partner-logo" src="https://australiaindonesiacentre.org/wp-content/uploads/2019/09/p2.png" alt="Logo institusi">
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="sidebar" aria-label="Panel kontrol analisis">
+      <section class="control-section">
+        <div class="section-title">
+          <span class="section-kicker">Analisis</span>
+          <h2>Radius Buffer Sekolah</h2>
+        </div>
+        <div class="radius-readout">
+          <strong id="radiusValue">1000</strong>
+          <span>meter</span>
+        </div>
+        <input id="radiusSlider" type="range" min="250" max="5000" step="250" value="1000" aria-label="Radius buffer sekolah">
+        <div class="quick-radius" aria-label="Pilihan cepat radius">
+          <button type="button" data-radius="500">500 m</button>
+          <button type="button" data-radius="1000">1 km</button>
+          <button type="button" data-radius="2000">2 km</button>
+        </div>
+      </section>
+
+      <section class="control-section">
+        <div class="section-title">
+          <span class="section-kicker">Layer</span>
+          <h2>Kontrol Tampilan</h2>
+        </div>
+        <label class="switch-row">
+          <span>Batas administrasi</span>
+          <input type="checkbox" data-layer="administrasi" checked>
+        </label>
+        <label class="switch-row">
+          <span>Sekolah</span>
+          <input type="checkbox" data-layer="sekolah" checked>
+        </label>
+        <label class="switch-row">
+          <span>Buffer jangkauan</span>
+          <input type="checkbox" data-layer="buffer" checked>
+        </label>
+        <label class="switch-row">
+          <span>Permukiman</span>
+          <input type="checkbox" data-layer="permukiman" checked>
+        </label>
+        <label class="switch-row">
+          <span>Jaringan jalan</span>
+          <input type="checkbox" data-layer="jalan" checked>
+        </label>
+        <label class="switch-row">
+          <span>Heatmap permukiman</span>
+          <input type="checkbox" data-layer="heatmap" checked>
+        </label>
+      </section>
+
+      <section class="control-section">
+        <div class="section-title">
+          <span class="section-kicker">Basemap</span>
+          <h2>Peta Dasar</h2>
+        </div>
+        <div class="segmented-control" role="group" aria-label="Basemap">
+          <button type="button" class="active" data-basemap="osm">OSM</button>
+          <button type="button" data-basemap="satellite">Satelit</button>
+        </div>
+      </section>
+
+      <section class="control-section">
+        <div class="section-title">
+          <span class="section-kicker">Statistik</span>
+          <h2>Ringkasan Area Studi</h2>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span>Sekolah</span>
+            <strong id="schoolCount">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Permukiman</span>
+            <strong id="settlementCount">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Terjangkau</span>
+            <strong id="coveredCount">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Prioritas</span>
+            <strong id="priorityCount">0</strong>
+          </div>
+        </div>
+        <div class="coverage-meter" aria-label="Persentase permukiman terjangkau">
+          <div id="coverageBar"></div>
+        </div>
+        <p class="coverage-text"><span id="coveragePercent">0%</span> permukiman berada dalam radius pelayanan.</p>
+      </section>
+
+      <section class="control-section legend-section">
+        <div class="section-title">
+          <span class="section-kicker">Legenda</span>
+          <h2>Simbol Peta</h2>
+        </div>
+        <ul class="legend-list">
+          <li><span class="legend-dot school"></span>Sekolah</li>
+          <li><span class="legend-fill buffer"></span>Buffer pelayanan</li>
+          <li><span class="legend-fill settlement"></span>Permukiman terjangkau</li>
+          <li><span class="legend-fill priority"></span>Permukiman prioritas</li>
+          <li><span class="legend-line road"></span>Jalan</li>
+          <li><span class="legend-fill boundary"></span>Batas Jeneponto</li>
+        </ul>
+      </section>
+    </aside>
+
+    <section class="map-wrap" aria-label="Peta interaktif WebGIS">
+      <div id="map"></div>
+      <div id="loading" class="loading-panel">
+        <div class="loader"></div>
+        <span>Memuat data spasial...</span>
+      </div>
+      <div id="errorPanel" class="error-panel" hidden></div>
+    </section>
+  </main>
+
+  <footer class="footer-credit">
+    <span>Dibuat oleh :</span>
+    <strong>Ageng Haryo Widagdo</strong>
+    <span>23/512846/GE/10102</span>
+  </footer>
+</body>
+</html>
